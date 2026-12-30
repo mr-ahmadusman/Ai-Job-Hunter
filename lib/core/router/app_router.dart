@@ -1,0 +1,124 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/auth/presentation/forgot_otp_screen.dart';
+import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/register_screen.dart';
+import '../../features/home/presentation/home_shell_screen.dart';
+import '../../features/onboarding/presentation/get_started_screen.dart';
+import '../../features/onboarding/presentation/splash_screen.dart';
+import '../../features/profile/presentation/cv_profile_preview_screen.dart';
+import '../../features/profile/presentation/profile_setup_screen.dart';
+import '../../features/profile/presentation/quick_start_guide_screen.dart';
+import 'app_routes.dart';
+
+/// App-wide GoRouter instance with smooth fade-slide transitions.
+final appRouterProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    initialLocation: AppRoutes.splash,
+    routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        pageBuilder: (context, state) => _fadePage(
+          state,
+          const SplashScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.getStarted,
+        pageBuilder: (context, state) => _slideFadePage(
+          state,
+          const GetStartedScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        pageBuilder: (context, state) => _slideFadePage(
+          state,
+          const LoginScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        pageBuilder: (context, state) => _slideFadePage(
+          state,
+          const RegisterScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotOtp,
+        pageBuilder: (context, state) => _slideFadePage(
+          state,
+          const ForgotOtpScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.profileSetup,
+        pageBuilder: (context, state) => _slideFadePage(
+          state,
+          const ProfileSetupScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.quickStart,
+        pageBuilder: (context, state) => _slideFadePage(
+          state,
+          const QuickStartGuideScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.cvPreview,
+        pageBuilder: (context, state) => _slideFadePage(
+          state,
+          const CvProfilePreviewScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.home,
+        pageBuilder: (context, state) => _fadePage(
+          state,
+          const HomeShellScreen(),
+        ),
+      ),
+    ],
+  );
+});
+
+CustomTransitionPage<void> _fadePage(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 360),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      return FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+        child: child,
+      );
+    },
+  );
+}
+
+CustomTransitionPage<void> _slideFadePage(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 320),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0.05, 0),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}
